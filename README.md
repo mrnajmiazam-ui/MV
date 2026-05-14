@@ -1,31 +1,38 @@
-# Automatic License Plate Recognition (ALPR) System
-## Machine Vision Course Project: Enhancement & Evaluation
+# Real-Time Stereo Vision Depth Estimator
 
-## 📌 Project Overview
-This repository contains the design, implementation, and evaluation of an **Automatic License Plate Recognition (ALPR)** system. As specified in the project guidelines from **"Screenshot 2026-01-06 223655.png"**, this project goes beyond a standard implementation by introducing a specific innovative improvement to the ALPR pipeline to enhance accuracy, speed, or robustness.
+This project implements a **Stereo Vision Pipeline** that enables a computer to perceive depth using two standard webcams. By mimicking human binocular vision, the system identifies target objects and calculates their distance from the camera in real-time.
 
-## 🛠️ The Pipeline
-The system follows a modular machine vision architecture:
-1.  **Vehicle/Plate Detection:** Utilizing **YOLOv8** for real-time object localization.
-2.  **Innovative Improvement:** [INSERT YOUR IMPROVEMENT HERE, e.g., *Implemented Adaptive Thresholding for better night-time recognition*].
-3.  **Character Recognition (OCR):** Powered by **EasyOCR** for extracting alphanumeric text from the detected plates.
+---
 
-## 🚀 Key Improvements
-Based on the requirements in **"Screenshot 2026-01-06 223655.png"**, I focused on the following enhancement:
-*   **[Area of Improvement]:** (e.g., Pre-processing)
-*   **Description:** (e.g., I added a Gaussian Blur and Canny Edge detection step to sharpen the plate image before it reaches the OCR engine, reducing noise in low-resolution images.)
+## 🚀 Features
+* **Dual-Camera Synchronization:** Captures simultaneous frames from two external webcams.
+* **Stereo Calibration & Rectification:** Corrects lens distortion and aligns image pairs for accurate horizontal scanline matching.
+* **Robust Object Detection:** Uses **HSV Color Filtering** and **Contour Analysis** to isolate targets regardless of lighting variations.
+* **Real-Time Depth Calculation:** Outputs physical distance in centimeters using geometric triangulation.
 
-## 📂 Repository Structure
-*   `main_colab.ipynb`: The primary notebook for running the system in Google Colab.
-*   `models/`: Contains the YOLOv8 weights (e.g., `yolov8n.pt`).
-*   `data/`: Placeholder for the test dataset (linked via Google Drive).
-*   `results/`: Sample output images with bounding boxes and recognized text.
+---
 
-## ⚙️ Installation & Usage
+## 🛠️ Technical Pipeline
+The project follows a three-stage workflow to transform raw pixels into spatial data:
 
-### Running on Google Colab
-1.  Upload your dataset to Google Drive (e.g., in a folder named `random_images`).
-2.  Open the notebook in Google Colab and enable the **T4 GPU** runtime.
-3.  Run the setup cell to install dependencies:
-    ```bash
-    pip install ultralytics easyocr opencv-python-headless
+1.  **Calibration:** Calculating intrinsic (focal length, distortion) and extrinsic (baseline, rotation) parameters using a chessboard pattern.
+2.  **Rectification:** Warping the images so that corresponding pixels in the left and right frames lie on the same horizontal row.
+3.  **Depth Analysis:** Identifying the target's centroid in both frames to calculate **Disparity** and applying the triangulation formula.
+
+---
+
+## 📐 The Mathematics of Depth
+The system calculates the depth ($Z$) using the following triangulation formula:
+
+$$Z = \frac{B \times f}{x_L - x_R}$$
+
+* **$B$ (Baseline):** The physical distance between the two camera centers.
+* **$f$ (Focal Length):** The distance from the lens to the sensor (in pixels).
+* **$x_L - x_R$ (Disparity):** The horizontal pixel shift of the object between the two frames.
+
+---
+
+## 📦 Prerequisites
+Ensure you have the following Python libraries installed:
+```bash
+pip install opencv-python numpy matplotlib
